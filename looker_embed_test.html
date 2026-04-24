@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTH Math Dashboard — Embed Test</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f7f5f0;
+    color: #2c2825;
+    padding: 20px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 22px 26px;
+    border: 1px solid #e4dfd6;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a3d5c;
+    margin-bottom: 4px;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: #6b6560;
+    margin-bottom: 18px;
+  }
+
+  .gauge { margin-bottom: 18px; }
+
+  .gauge-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2c2825;
+    margin-bottom: 6px;
+  }
+
+  .gauge-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .gauge-track {
+    flex: 1;
+    position: relative;
+    height: 28px;
+    background: linear-gradient(90deg, #e4dfd6 0%, #f5d48b 50%, #d4952a 100%);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .gauge-marker {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 3px;
+    background: #1a3d5c;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+
+  .gauge-network {
+    position: absolute;
+    top: 2px; bottom: 2px;
+    width: 2px;
+    background: #9b958e;
+    transform: translateX(-50%);
+    opacity: 0.6;
+  }
+
+  .gauge-score {
+    min-width: 70px;
+    text-align: right;
+  }
+
+  .gauge-score .value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1a3d5c;
+  }
+
+  .gauge-score .pctl {
+    font-size: 11px;
+    color: #6b6560;
+  }
+
+  .gauge-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #9b958e;
+    margin-top: 2px;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 11px;
+    color: #6b6560;
+    margin-bottom: 16px;
+  }
+
+  .legend-line {
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+  }
+
+  .school-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: #9b958e;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .param-display {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #1a3d5c0a;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #6b6560;
+    line-height: 1.6;
+  }
+
+  .param-display code {
+    background: #1a3d5c15;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="school-label" id="schoolLabel">HTH North County</div>
+  <div class="card-title">Mathematical Identity & Agency</div>
+  <div class="card-subtitle">YouthTruth Survey — Embed Test</div>
+
+  <div class="legend">
+    <span><span class="legend-line" style="background:#1a3d5c"></span> Your school</span>
+    <span><span class="legend-line" style="background:#9b958e"></span> HTH network avg</span>
+  </div>
+
+  <div id="gauges"></div>
+
+  <div class="param-display" id="paramInfo">
+    <strong style="color:#1a3d5c">Embed test active.</strong> This page reads URL parameters for filtering.<br>
+    Try adding <code>?school=HTMA</code> to the URL to simulate a filter change.
+  </div>
+</div>
+
+<script>
+  // Mock data — keyed by school code
+  const DATA = {
+    HTHNC: {
+      name: "HTH North County",
+      items: [
+        { label: "I can ask questions when I don't understand", score: 3.93, pctl: 95, net: 3.78 },
+        { label: "I keep trying when the work gets hard", score: 3.99, pctl: 83, net: 3.82 },
+        { label: "We work on interesting problems", score: 3.60, pctl: 77, net: 3.48 },
+        { label: "I can be good at math if I work hard", score: 4.13, pctl: 85, net: 4.01 },
+        { label: "It is important for everyone to learn math", score: 3.95, pctl: 85, net: 3.83 },
+      ],
+    },
+    HTH: {
+      name: "High Tech High",
+      items: [
+        { label: "I can ask questions when I don't understand", score: 3.85, pctl: 90, net: 3.78 },
+        { label: "I keep trying when the work gets hard", score: 3.91, pctl: 78, net: 3.82 },
+        { label: "We work on interesting problems", score: 3.52, pctl: 72, net: 3.48 },
+        { label: "I can be good at math if I work hard", score: 4.08, pctl: 82, net: 4.01 },
+        { label: "It is important for everyone to learn math", score: 3.88, pctl: 80, net: 3.83 },
+      ],
+    },
+    HTMA: {
+      name: "HTH Media Arts",
+      items: [
+        { label: "I can ask questions when I don't understand", score: 3.78, pctl: 85, net: 3.78 },
+        { label: "I keep trying when the work gets hard", score: 3.84, pctl: 74, net: 3.82 },
+        { label: "We work on interesting problems", score: 3.45, pctl: 68, net: 3.48 },
+        { label: "I can be good at math if I work hard", score: 4.02, pctl: 79, net: 4.01 },
+        { label: "It is important for everyone to learn math", score: 3.81, pctl: 76, net: 3.83 },
+      ],
+    },
+  };
+
+  // Read URL params
+  const params = new URLSearchParams(window.location.search);
+  const schoolCode = params.get("school") || "HTHNC";
+  const schoolData = DATA[schoolCode] || DATA["HTHNC"];
+
+  // Update school label
+  document.getElementById("schoolLabel").textContent = schoolData.name;
+
+  // Render gauges
+  const container = document.getElementById("gauges");
+
+  schoolData.items.forEach(item => {
+    const pctPos = item.pctl;
+    const minScore = 2.5;
+    const maxScore = 4.5;
+    const netPos = ((item.net - minScore) / (maxScore - minScore)) * 100;
+
+    const gauge = document.createElement("div");
+    gauge.className = "gauge";
+    gauge.innerHTML = `
+      <div class="gauge-label">${item.label}</div>
+      <div class="gauge-row">
+        <div class="gauge-track">
+          <div class="gauge-marker" style="left:${pctPos}%"></div>
+          <div class="gauge-network" style="left:${netPos}%"></div>
+        </div>
+        <div class="gauge-score">
+          <div class="value">${item.score}</div>
+          <div class="pctl">${item.pctl}th pctl</div>
+        </div>
+      </div>
+      <div class="gauge-axis">
+        <span>0th</span><span>25th</span><span>50th</span><span>75th</span><span>100th</span>
+      </div>
+    `;
+    container.appendChild(gauge);
+  });
+
+  // Show param info
+  document.getElementById("paramInfo").innerHTML = `
+    <strong style="color:#1a3d5c">Embed working!</strong>
+    Currently showing: <code>school=${schoolCode}</code> → ${schoolData.name}<br>
+    Available test values: <code>HTHNC</code>, <code>HTH</code>, <code>HTMA</code>
+  `;
+</script>
+
+</body>
+</html>
